@@ -1,0 +1,58 @@
+<template>
+    <div class="asset-library">
+        <div class="library-header">
+            <h2 class="library-title">Asset Library</h2>
+            <p class="library-subtitle">Drag assets onto the canvas</p>
+        </div>
+
+        <div class="search-bar">
+            <input
+                type="text"
+                placeholder="Search assets..."
+                value={searchTerm}
+                oninput={handleSearch}
+                class="search-input"
+            />
+        </div>
+
+        <div class="asset-categories">
+            <template for:each={categories} for:item="category">
+                <div key={category.id} class="category-section">
+                    <div class="category-header" onclick={toggleCategory} data-id={category.id}>
+                        <span class="category-icon">{category.icon}</span>
+                        <span class="category-name">{category.label}</span>
+                        <span class="category-toggle">{category.toggleIcon}</span>
+                    </div>
+
+                    <template if:true={category.isOpen}>
+                        <div class="asset-grid">
+                            <template for:each={category.filteredAssets} for:item="asset">
+                                <div
+                                    key={asset.id}
+                                    class="asset-card"
+                                    draggable="true"
+                                    data-asset-id={asset.id}
+                                    data-asset-type={asset.type}
+                                    data-asset-label={asset.label}
+                                    data-asset-category={asset.category}
+                                    ondragstart={handleDragStart}
+                                    ondragend={handleDragEnd}
+                                    title={asset.label}
+                                >
+                                    <div class="asset-preview">
+                                        <span class="asset-icon">{asset.icon}</span>
+                                    </div>
+                                    <div class="asset-info">
+                                        <span class="asset-label">{asset.label}</span>
+                                        <span class="asset-desc">{asset.description}</span>
+                                    </div>
+                                    <div class="drag-hint">⠿</div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,29 @@
+<template>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-name">Salesforce Modular HTML Builder</span>
+            </div>
+            <div class="header-actions">
+                <span class="status-badge">{statusLabel}</span>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <aside class="sidebar">
+                <c-asset-library ondragasset={handleAssetDrag}></c-asset-library>
+            </aside>
+            <main class="main-canvas">
+                <c-modular-html-canvas
+                    asset-data={currentAssetData}
+                    onsectionsupdated={handleSectionsUpdated}
+                ></c-modular-html-canvas>
+            </main>
+        </div>
+
+        <footer class="app-footer">
+            <span>{footerText}</span>
+        </footer>
+    </div>
+</template>

@@ -1,0 +1,83 @@
+/* App Shell */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f3f3f3;
+    overflow: hidden;
+}
+
+/* Header */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 52px;
+    background: linear-gradient(90deg, #032d60 0%, #0070d2 100%);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+    z-index: 10;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-icon { font-size: 20px; }
+
+.brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.status-badge {
+    font-size: 12px;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* Body */
+.app-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    border-right: 1px solid #dde1e6;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Main canvas */
+.main-canvas {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Footer */
+.app-footer {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    background: #fff;
+    border-top: 1px solid #dde1e6;
+    font-size: 11px;
+    color: #706e6b;
+    flex-shrink: 0;
+}

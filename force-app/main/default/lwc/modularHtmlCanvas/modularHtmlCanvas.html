@@ -1,0 +1,281 @@
+<template>
+    <div class="canvas-wrapper">
+        <div class="canvas-toolbar">
+            <h2 class="canvas-title">Modular HTML Canvas</h2>
+            <div class="toolbar-actions">
+                <span class="section-count">{sectionCountLabel}</span>
+                <button class="btn btn-secondary" onclick={clearCanvas} disabled={isEmpty}>
+                    Clear All
+                </button>
+                <button class="btn btn-primary" onclick={exportHtml} disabled={isEmpty}>
+                    Export HTML
+                </button>
+            </div>
+        </div>
+
+        <div
+            class={dropZoneClass}
+            ondragover={handleDragOver}
+            ondragleave={handleDragLeave}
+            ondrop={handleDrop}
+        >
+            <!-- Empty state -->
+            <template if:true={isEmpty}>
+                <div class="empty-state">
+                    <div class="empty-icon">🎨</div>
+                    <h3 class="empty-title">Your canvas is empty</h3>
+                    <p class="empty-subtitle">Drag assets from the library and drop them here to start building</p>
+                    <div class="drop-hint-arrow">←</div>
+                </div>
+            </template>
+
+            <!-- Rendered sections -->
+            <template if:false={isEmpty}>
+                <div class="sections-list">
+                    <template for:each={sections} for:item="section" for:index="index">
+                        <div
+                            key={section.id}
+                            class={section.sectionClass}
+                            draggable="true"
+                            data-section-id={section.id}
+                            ondragstart={handleSectionDragStart}
+                            ondragend={handleSectionDragEnd}
+                            ondragover={handleSectionDragOver}
+                            ondrop={handleSectionDrop}
+                        >
+                            <div class="section-handle" title="Drag to reorder">⠿</div>
+
+                            <div class="section-type-badge">{section.label}</div>
+
+                            <!-- Image Section -->
+                            <template if:true={section.isImage}>
+                                <div class="section-content image-section">
+                                    <div class="image-placeholder">
+                                        <span class="image-icon">🖼️</span>
+                                        <p>Image Asset</p>
+                                        <input
+                                            type="text"
+                                            placeholder="Enter image URL..."
+                                            class="inline-input"
+                                            value={section.src}
+                                            data-section-id={section.id}
+                                            data-field="src"
+                                            oninput={handleFieldChange}
+                                        />
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Text Section -->
+                            <template if:true={section.isText}>
+                                <div class="section-content text-section">
+                                    <select
+                                        class="inline-select"
+                                        value={section.tag}
+                                        data-section-id={section.id}
+                                        data-field="tag"
+                                        onchange={handleFieldChange}
+                                    >
+                                        <option value="p">Paragraph</option>
+                                        <option value="h1">Heading 1</option>
+                                        <option value="h2">Heading 2</option>
+                                        <option value="h3">Heading 3</option>
+                                        <option value="blockquote">Blockquote</option>
+                                    </select>
+                                    <textarea
+                                        class="inline-textarea"
+                                        placeholder="Enter your text..."
+                                        data-section-id={section.id}
+                                        data-field="text"
+                                        oninput={handleFieldChange}
+                                    >{section.text}</textarea>
+                                </div>
+                            </template>
+
+                            <!-- Video Section -->
+                            <template if:true={section.isVideo}>
+                                <div class="section-content video-section">
+                                    <div class="video-placeholder">
+                                        <span class="video-icon">🎬</span>
+                                        <p>Video Asset</p>
+                                        <input
+                                            type="text"
+                                            placeholder="Enter video URL..."
+                                            class="inline-input"
+                                            value={section.src}
+                                            data-section-id={section.id}
+                                            data-field="src"
+                                            oninput={handleFieldChange}
+                                        />
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Button / CTA Section -->
+                            <template if:true={section.isButton}>
+                                <div class="section-content button-section">
+                                    <div class="button-preview-area">
+                                        <input
+                                            type="text"
+                                            placeholder="Button label..."
+                                            class="inline-input"
+                                            value={section.text}
+                                            data-section-id={section.id}
+                                            data-field="text"
+                                            oninput={handleFieldChange}
+                                        />
+                                        <input
+                                            type="text"
+                                            placeholder="Button URL..."
+                                            class="inline-input"
+                                            value={section.href}
+                                            data-section-id={section.id}
+                                            data-field="href"
+                                            oninput={handleFieldChange}
+                                        />
+                                        <div class="button-preview-wrap">
+                                            <button class="preview-cta-button">{section.text}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Hero Banner Section -->
+                            <template if:true={section.isHero}>
+                                <div class="section-content hero-section">
+                                    <div class="hero-preview">
+                                        <input
+                                            type="text"
+                                            placeholder="Hero title..."
+                                            class="inline-input hero-title-input"
+                                            value={section.title}
+                                            data-section-id={section.id}
+                                            data-field="title"
+                                            oninput={handleFieldChange}
+                                        />
+                                        <input
+                                            type="text"
+                                            placeholder="Hero subtitle..."
+                                            class="inline-input"
+                                            value={section.subtitle}
+                                            data-section-id={section.id}
+                                            data-field="subtitle"
+                                            oninput={handleFieldChange}
+                                        />
+                                        <input
+                                            type="text"
+                                            placeholder="Background image URL..."
+                                            class="inline-input"
+                                            value={section.bgImage}
+                                            data-section-id={section.id}
+                                            data-field="bgImage"
+                                            oninput={handleFieldChange}
+                                        />
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- HTML Code Block Section -->
+                            <template if:true={section.isCode}>
+                                <div class="section-content code-section">
+                                    <textarea
+                                        class="code-textarea"
+                                        placeholder="Paste your HTML code here..."
+                                        data-section-id={section.id}
+                                        data-field="code"
+                                        oninput={handleFieldChange}
+                                    >{section.code}</textarea>
+                                </div>
+                            </template>
+
+                            <!-- Divider Section -->
+                            <template if:true={section.isDivider}>
+                                <div class="section-content divider-section">
+                                    <hr class="preview-divider" />
+                                    <p class="divider-label">Horizontal Divider</p>
+                                </div>
+                            </template>
+
+                            <!-- Grid Section -->
+                            <template if:true={section.isGrid}>
+                                <div class="section-content grid-section">
+                                    <div class="grid-preview">
+                                        <div class="grid-col-placeholder">Col 1</div>
+                                        <div class="grid-col-placeholder">Col 2</div>
+                                        <div class="grid-col-placeholder">Col 3</div>
+                                    </div>
+                                    <select
+                                        class="inline-select"
+                                        value={section.columns}
+                                        data-section-id={section.id}
+                                        data-field="columns"
+                                        onchange={handleFieldChange}
+                                    >
+                                        <option value="2">2 Columns</option>
+                                        <option value="3">3 Columns</option>
+                                        <option value="4">4 Columns</option>
+                                    </select>
+                                </div>
+                            </template>
+
+                            <div class="section-actions">
+                                <button
+                                    class="action-btn move-up-btn"
+                                    onclick={moveSectionUp}
+                                    data-section-id={section.id}
+                                    title="Move up"
+                                    disabled={section.isFirst}
+                                >↑</button>
+                                <button
+                                    class="action-btn move-down-btn"
+                                    onclick={moveSectionDown}
+                                    data-section-id={section.id}
+                                    title="Move down"
+                                    disabled={section.isLast}
+                                >↓</button>
+                                <button
+                                    class="action-btn duplicate-btn"
+                                    onclick={duplicateSection}
+                                    data-section-id={section.id}
+                                    title="Duplicate"
+                                >⧉</button>
+                                <button
+                                    class="action-btn delete-btn"
+                                    onclick={deleteSection}
+                                    data-section-id={section.id}
+                                    title="Delete section"
+                                >✕</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Drop indicator overlay when dragging -->
+            <template if:true={isDraggingOver}>
+                <div class="drop-overlay">
+                    <p>Drop here to add section</p>
+                </div>
+            </template>
+        </div>
+
+        <!-- Export Modal -->
+        <template if:true={showExportModal}>
+            <div class="modal-backdrop" onclick={closeExportModal}>
+                <div class="modal" onclick={stopPropagation}>
+                    <div class="modal-header">
+                        <h3>Exported HTML</h3>
+                        <button class="modal-close" onclick={closeExportModal}>✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <pre class="code-output">{exportedHtml}</pre>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" onclick={copyHtml}>Copy to Clipboard</button>
+                        <button class="btn btn-secondary" onclick={closeExportModal}>Close</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
